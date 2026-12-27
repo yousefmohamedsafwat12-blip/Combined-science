@@ -70,7 +70,8 @@ m.onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(
 if(e.target.id=='pf'){const r=await db.from('profiles').update(f).eq('id',user.id);if(r.error)return alert(r.error.message);alert('Saved');return load()}
 if(e.target.id=='code'){const r=await db.auth.verifyOtp({email:pending,token:f.token.trim(),type:'email'});if(r.error){note=r.error.message;draw()}else{pending='';note=''}return}
 const r=await db.auth.signInWithOtp({email:f.email,options:{shouldCreateUser:signup,data:signup?{full_name:f.full_name}:undefined}});
-if(r.error)note=r.error.message;else{pending=f.email;note=''}draw()};
+if(r.error){const x=r.error;alert('Could not send the code.\nStatus: '+x.status+'\nCode: '+x.code+'\nMessage: '+x.message);return}
+pending=f.email;note='';draw()};
 out.onclick=()=>db.auth.signOut();
 onhashchange=()=>{draw();scrollTo(0,0)};
 if(URL_.startsWith('http')){db=supabase.createClient(URL_,KEY);db.auth.onAuthStateChange((ev,s)=>{user=s?.user;setTimeout(load)})}else{note='Database not connected yet. Follow the setup steps.';draw()}
